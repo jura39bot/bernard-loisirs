@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 
@@ -36,7 +36,10 @@
     <span class="brand-mark">BL</span>
     <span class="brand-name">Bernard&nbsp;Loisirs</span>
   </a>
-  <a class="nav-cta" href="#reserver">Réserver</a>
+  <div class="nav-links">
+    <a class="nav-link" href="https://calendar.google.com/calendar/u/0/r" target="_blank" rel="noopener">Google Agenda</a>
+    <a class="nav-cta" href="#reserver">Réserver</a>
+  </div>
 </header>
 
 <section class="hero" id="top">
@@ -143,6 +146,9 @@
         <ul id="booked-list" class="booked-list">
           <li class="muted">Chargement…</li>
         </ul>
+        <a class="agenda-link" href="https://calendar.google.com/calendar/u/0/r" target="_blank" rel="noopener">
+          Ouvrir le Google Agenda ↗
+        </a>
       </div>
     </aside>
   </div>
@@ -175,6 +181,6 @@
 
 </div><!-- /#site -->
 
-<script src="app.js?v=4"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>

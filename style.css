@@ -334,3 +334,19 @@ body.locked{overflow:hidden}
 }
 .cal-day.booked{font-size:.82rem;padding-top:5px}
 .booked-list li strong{font-weight:600;color:var(--navy);text-align:center;flex:1}
+
+/* ---------- Liens vers le Google Agenda ---------- */
+.nav-links{display:flex;align-items:center;gap:18px}
+.nav-link{
+  font-size:.82rem;letter-spacing:.06em;text-transform:uppercase;
+  color:rgba(255,255,255,.85);border-bottom:1px solid transparent;padding-bottom:2px;
+  transition:.2s;
+}
+.nav-link:hover{color:#fff;border-color:var(--gold)}
+.agenda-link{
+  display:inline-flex;align-items:center;gap:6px;margin-top:14px;
+  padding-top:12px;border-top:1px dashed #e3dac8;
+  font-size:.86rem;color:var(--sea);font-weight:500;width:100%;
+}
+.agenda-link:hover{text-decoration:underline}
+@media (max-width:560px){.nav-link{font-size:.62rem}.nav-links{gap:10px}.brand-name{font-size:1.05rem}}
