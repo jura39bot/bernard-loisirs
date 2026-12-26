@@ -1,7 +1,7 @@
 (() => {
   const $ = (id) => document.getElementById(id);
 
-  // Base de l'API : relative sur le serveur (funnel/local), absolue depuis GitHub Pages.
+  // Base de l'API : relative sur le serveur (funnel), absolue depuis GitHub Pages.
   const API =
     location.hostname.endsWith('github.io')
       ? 'https://che-mini-pc.tailca7b67.ts.net'
@@ -63,16 +63,19 @@
   document.body.classList.add('locked');
 
   if (code()) {
-    // Revalide silencieusement au chargement (le code a pu changer).
     checkCode(code()).then((ok) => {
       if (ok) openSite();
     });
   }
 
-  /*------------------------------ Réservation ------------------------------*/
+  /*------------------------------ Calendrier ------------------------------*/
+  const grid = $('cal-grid');
+  const calTitle = $('cal-title');
+  const pickedText = $('picked-text');
+  const clearBtn = $('clear-dates');
+  const startInput = $('start');
+  const endInput = $('end');
   const form = $('booking-form');
-  const startEl = $('start');
-  const endEl = $('end');
   const statusBox = $('status');
   const statusText = $('status-text');
   const submitBtn = $('submit');
@@ -81,33 +84,125 @@
   const nightsRestricted = $('nights-restricted');
   const bookedList = $('booked-list');
 
+  let bookings = [];              // [{start_date, end_date, nights}]
+  let selStart = null;            // 'YYYY-MM-DD'
+  let selEnd = null;
+  const today = new Date(); today.setHours(12, 0, 0, 0);
+  let view = new Date(today.getFullYear(), today.getMonth(), 1, 12);
   let state = { ok: false };
 
   $('year').textContent = new Date().getFullYear();
 
-  const today = new Date();
-  const iso = (d) => d.toISOString().slice(0, 10);
-  startEl.min = iso(today);
-  endEl.min = iso(today);
-
-  const fmt = (s) => {
-    const d = new Date(s + 'T12:00:00');
-    return d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
+  const iso = (d) => {
+    const y = d.getFullYear(), m = String(d.getMonth() + 1).padStart(2, '0'), dd = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${dd}`;
   };
+  const fromIso = (s) => new Date(s + 'T12:00:00');
+  const fmt = (s) => fromIso(s).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
+  const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+  const monthTitle = (d) => cap(d.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }));
 
-  function headers(extra) {
-    return Object.assign({ 'X-Access-Code': code() }, extra || {});
+  function isBooked(isoDate) {
+    return bookings.some((b) => b.start_date <= isoDate && isoDate < b.end_date);
   }
 
-  function setStatus(msg, kind) {
-    statusText.textContent = msg;
-    statusBox.dataset.state = kind || 'idle';
+  function isPast(isoDate) {
+    return isoDate < iso(today);
   }
+
+  function inSelection(isoDate) {
+    return selStart && selEnd && isoDate >= selStart && isoDate < selEnd;
+  }
+
+  function buildCalendar() {
+    calTitle.textContent = monthTitle(view);
+    grid.innerHTML = '';
+    const first = new Date(view.getFullYear(), view.getMonth(), 1, 12);
+    const startOffset = (first.getDay() + 6) % 7; // lundi = 0
+    const cellsStart = new Date(first);
+    cellsStart.setDate(1 - startOffset);
+
+    for (let i = 0; i < 42; i++) {
+      const d = new Date(cellsStart);
+      d.setDate(cellsStart.getDate() + i);
+      const key = iso(d);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'cal-day';
+      btn.dataset.date = key;
+      btn.textContent = d.getDate();
+      if (d.getMonth() !== view.getMonth()) btn.classList.add('other');
+      if (isPast(key)) btn.classList.add('past');
+      if (isBooked(key)) btn.classList.add('booked');
+      if (key === iso(today)) btn.classList.add('today');
+      if (key === selStart) btn.classList.add('sel-start');
+      if (key === selEnd) btn.classList.add('sel-end');
+      if (inSelection(key)) btn.classList.add('in-range');
+      if (key === selStart || key === selEnd || inSelection(key)) btn.disabled = false;
+      btn.addEventListener('click', () => pick(key));
+      grid.appendChild(btn);
+    }
+  }
+
+  function pick(key) {
+    if (isPast(key) || isBooked(key)) return;
+    if (!selStart || (selStart && selEnd)) {
+      selStart = key; selEnd = null;
+    } else if (key > selStart) {
+      // si la plage traverse un jour réservé, on refuse
+      let blocked = false;
+      for (let d = fromIso(selStart); iso(d) < key; d.setDate(d.getDate() + 1)) {
+        if (isBooked(iso(d))) { blocked = true; break; }
+      }
+      if (blocked) { selStart = key; selEnd = null; }
+      else selEnd = key;
+    } else if (key < selStart) {
+      selStart = key; selEnd = null;
+    } else {
+      selEnd = null;
+    }
+    syncSelection();
+  }
+
+  function shaSelection() {
+    startInput.value = selStart || '';
+    endInput.value = selEnd || '';
+  }
+
+  function syncSelection() {
+    shaSelection();
+    buildCalendar();
+    const c = localCount(selStart, selEnd);
+    if (!selStart) {
+      pickedText.textContent = 'Cliquez une date d’arrivée, puis une date de départ.';
+      clearBtn.hidden = true;
+    } else if (!selEnd) {
+      pickedText.textContent = `Arrivée : ${fmt(selStart)} — choisissez la date de départ.`;
+      clearBtn.hidden = false;
+    } else {
+      pickedText.textContent = `${fmt(selStart)} → ${fmt(selEnd)}`;
+      clearBtn.hidden = false;
+    }
+    refreshCounter(c);
+    checkAvailability(c);
+  }
+
+  clearBtn.addEventListener('click', () => {
+    selStart = null; selEnd = null; syncSelection();
+  });
+
+  $('cal-prev').addEventListener('click', () => {
+    view = new Date(view.getFullYear(), view.getMonth() - 1, 1, 12);
+    buildCalendar();
+  });
+  $('cal-next').addEventListener('click', () => {
+    view = new Date(view.getFullYear(), view.getMonth() + 1, 1, 12);
+    buildCalendar();
+  });
 
   function localCount(startS, endS) {
     if (!startS || !endS) return null;
-    const s = new Date(startS + 'T12:00:00');
-    const e = new Date(endS + 'T12:00:00');
+    const s = fromIso(startS), e = fromIso(endS);
     if (e <= s) return null;
     let total = 0, restricted = 0;
     for (let d = new Date(s); d < e; d.setDate(d.getDate() + 1)) {
@@ -118,44 +213,37 @@
     return { total, restricted };
   }
 
-  function refreshCounter() {
-    const c = localCount(startEl.value, endEl.value);
-    if (!c) {
-      counter.hidden = true;
-      return null;
-    }
+  function refreshCounter(c) {
+    if (!c) { counter.hidden = true; return; }
     counter.hidden = false;
     nightsTotal.textContent = c.total;
     nightsRestricted.textContent = c.restricted;
     nightsRestricted.style.color = c.restricted > 14 ? '#c65a48' : '';
-    return c;
   }
 
-  async function checkAvailability() {
-    const start = startEl.value;
-    const end = endEl.value;
+  function setStatus(msg, kind) {
+    statusText.textContent = msg;
+    statusBox.dataset.state = kind || 'idle';
+  }
+
+  function headers(extra) {
+    return Object.assign({ 'X-Access-Code': code() }, extra || {});
+  }
+
+  async function checkAvailability(c) {
     state.ok = false;
     submitBtn.disabled = true;
-    const c = refreshCounter();
-
-    if (!start || !end) {
-      setStatus('Sélectionnez vos dates d’arrivée et de départ.', 'idle');
-      return;
-    }
-    if (c && c.total <= 0) {
-      setStatus('La date de départ doit être après la date d’arrivée.', 'err');
+    if (!selStart || !selEnd) {
+      setStatus('Sélectionnez deux dates pour vérifier les disponibilités.', 'idle');
       return;
     }
     if (c && c.restricted > 14) {
       setStatus(`En juillet–août, maximum 14 nuits consécutives — ce séjour en compte ${c.restricted}.`, 'err');
       return;
     }
-
     setStatus('Vérification des disponibilités…', 'load');
     try {
-      const res = await fetch(`${API}/api/availability?start=${start}&end=${end}`, {
-        headers: headers(),
-      });
+      const res = await fetch(`${API}/api/availability?start=${selStart}&end=${selEnd}`, { headers: headers() });
       const data = await res.json();
       if (!data.available) {
         setStatus(data.error || 'Ces dates ne sont pas disponibles.', 'err');
@@ -164,9 +252,7 @@
       state.ok = true;
       submitBtn.disabled = false;
       let msg = `Disponible — ${data.nights} nuit${data.nights > 1 ? 's' : ''}`;
-      if (data.restricted_nights > 0) {
-        msg += ` (dont ${data.restricted_nights} en juillet–août)`;
-      }
+      if (data.restricted_nights > 0) msg += ` (dont ${data.restricted_nights} en juillet–août)`;
       setStatus(msg + '.', 'ok');
     } catch (err) {
       setStatus('Impossible de vérifier les disponibilités. Réessayez.', 'err');
@@ -178,50 +264,36 @@
       const res = await fetch(`${API}/api/bookings`, { headers: headers() });
       if (res.status === 401) { localStorage.removeItem(STORAGE_KEY); location.reload(); return; }
       const data = await res.json();
+      bookings = data.bookings || [];
       bookedList.innerHTML = '';
-      if (!data.bookings || !data.bookings.length) {
+      if (!bookings.length) {
         const li = document.createElement('li');
         li.className = 'muted';
         li.textContent = 'Aucun séjour réservé pour le moment.';
         bookedList.appendChild(li);
-        return;
+      } else {
+        for (const b of bookings) {
+          const li = document.createElement('li');
+          const left = document.createElement('span');
+          left.textContent = `${fmt(b.start_date)} → ${fmt(b.end_date)}`;
+          const right = document.createElement('span');
+          right.textContent = `${b.nights} nuit${b.nights > 1 ? 's' : ''}`;
+          li.append(left, right);
+          bookedList.appendChild(li);
+        }
       }
-      for (const b of data.bookings) {
-        const li = document.createElement('li');
-        const left = document.createElement('span');
-        left.textContent = `${fmt(b.start_date)} → ${fmt(b.end_date)}`;
-        const right = document.createElement('span');
-        right.textContent = `${b.nights} nuit${b.nights > 1 ? 's' : ''}`;
-        li.append(left, right);
-        bookedList.appendChild(li);
-      }
+      buildCalendar();
     } catch (err) {
       bookedList.innerHTML = '<li class="muted">Liste indisponible.</li>';
+      buildCalendar();
     }
   }
-
-  startEl.addEventListener('change', () => {
-    if (startEl.value) {
-      const minEnd = new Date(startEl.value + 'T12:00:00');
-      minEnd.setDate(minEnd.getDate() + 1);
-      endEl.min = iso(minEnd);
-      if (endEl.value && endEl.value <= startEl.value) endEl.value = '';
-    }
-    checkAvailability();
-  });
-  endEl.addEventListener('change', checkAvailability);
 
   form.addEventListener('submit', async (ev) => {
     ev.preventDefault();
     if (!state.ok) return;
-    const payload = {
-      name: $('name').value.trim(),
-      email: $('email').value.trim(),
-      phone: $('phone').value.trim(),
-      message: $('message').value.trim(),
-      start: startEl.value,
-      end: endEl.value,
-    };
+    const name = $('name').value.trim();
+    if (!name) { $('name').focus(); return; }
     submitBtn.disabled = true;
     submitBtn.textContent = 'Envoi…';
     setStatus('Enregistrement de votre réservation…', 'load');
@@ -229,7 +301,7 @@
       const res = await fetch(`${API}/api/book`, {
         method: 'POST',
         headers: headers({ 'Content-Type': 'application/json' }),
-        body: JSON.stringify(payload),
+        body: JSON.stringify({ name, start: selStart, end: selEnd }),
       });
       const data = await res.json();
       if (!res.ok || !data.ok) {
@@ -238,14 +310,14 @@
         submitBtn.textContent = 'Réserver ces dates';
         return;
       }
-      let done = `C’est réservé ! ${data.nights} nuit${data.nights > 1 ? 's' : ''} du ${fmt(payload.start)} au ${fmt(payload.end)}.`;
+      let done = `C’est réservé pour ${name} ! ${data.nights} nuit${data.nights > 1 ? 's' : ''} du ${fmt(selStart)} au ${fmt(selEnd)}.`;
       if (data.calendar_link) done += ' L’événement est dans le calendrier.';
       else if (data.calendar_warning) done += ' (Calendrier non mis à jour — le propriétaire est prévenu.)';
       setStatus(done, 'ok');
-      form.reset();
+      $('name').value = '';
+      selStart = null; selEnd = null;
+      shaSelection();
       counter.hidden = true;
-      startEl.min = iso(today);
-      endEl.min = iso(today);
       submitBtn.textContent = 'Réservation enregistrée ✓';
       state.ok = false;
       loadBookings();
@@ -255,4 +327,6 @@
       submitBtn.textContent = 'Réserver ces dates';
     }
   });
+
+  buildCalendar();
 })();

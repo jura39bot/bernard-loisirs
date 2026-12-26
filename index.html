@@ -71,15 +71,29 @@
 
   <div class="booking-grid">
     <form class="card booking-card" id="booking-form" novalidate>
-      <div class="dates">
-        <label class="field">
-          <span>Arrivée</span>
-          <input type="date" id="start" name="start" required>
-        </label>
-        <label class="field">
-          <span>Départ</span>
-          <input type="date" id="end" name="end" required>
-        </label>
+      <input type="hidden" id="start" name="start">
+      <input type="hidden" id="end" name="end">
+
+      <div class="cal">
+        <div class="cal-head">
+          <button type="button" class="cal-nav" id="cal-prev" aria-label="Mois précédent">‹</button>
+          <h3 class="cal-title" id="cal-title">—</h3>
+          <button type="button" class="cal-nav" id="cal-next" aria-label="Mois suivant">›</button>
+        </div>
+        <div class="cal-weekdays">
+          <span>Lun</span><span>Mar</span><span>Mer</span><span>Jeu</span><span>Ven</span><span>Sam</span><span>Dim</span>
+        </div>
+        <div class="cal-grid" id="cal-grid"></div>
+        <div class="cal-legend">
+          <span><i class="dot dot-free"></i> libres</span>
+          <span><i class="dot dot-sel"></i> votre sélection</span>
+          <span><i class="dot dot-booked"></i> réservé</span>
+        </div>
+      </div>
+
+      <div class="picked" id="picked">
+        <span id="picked-text">Cliquez une date d’arrivée, puis une date de départ.</span>
+        <button type="button" class="link-btn" id="clear-dates" hidden>Effacer</button>
       </div>
 
       <div class="status" id="status" data-state="idle">
@@ -98,26 +112,10 @@
         </div>
       </div>
 
-      <div class="who">
-        <label class="field">
-          <span>Nom</span>
-          <input type="text" id="name" name="name" autocomplete="name" placeholder="Votre nom" required maxlength="120">
-        </label>
-        <label class="field">
-          <span>Email</span>
-          <input type="email" id="email" name="email" autocomplete="email" placeholder="vous@exemple.fr" required maxlength="200">
-        </label>
-      </div>
-      <div class="who">
-        <label class="field">
-          <span>Téléphone <em>facultatif</em></span>
-          <input type="tel" id="phone" name="phone" autocomplete="tel" placeholder="+33 6 …" maxlength="40">
-        </label>
-        <label class="field">
-          <span>Message <em>facultatif</em></span>
-          <input type="text" id="message" name="message" placeholder="Nombre de personnes, question…" maxlength="1000">
-        </label>
-      </div>
+      <label class="field">
+        <span>Votre nom</span>
+        <input type="text" id="name" name="name" autocomplete="name" placeholder="Prénom et nom" required maxlength="120">
+      </label>
 
       <button class="btn btn-primary btn-full" id="submit" type="submit" disabled>
         Réserver ces dates

@@ -268,3 +268,60 @@ body.locked{overflow:hidden}
 .gate-input:focus{outline:none;border-color:var(--sea);box-shadow:0 0 0 3px rgba(31,122,134,.15)}
 .gate-error{color:#b0402f;font-size:.88rem;margin-top:12px}
 .gate-note{font-size:.76rem;color:#98a3ae;margin-top:20px}
+
+/* ---------- Calendrier mensuel ---------- */
+.cal{
+  border:1px solid #e8e0d1;border-radius:16px;padding:16px 16px 10px;
+  background:linear-gradient(180deg,#fffdf9,#fbf7ef);
+}
+.cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.cal-title{font-size:1.5rem;color:var(--navy);text-transform:capitalize;margin:0}
+.cal-nav{
+  width:36px;height:36px;border-radius:50%;border:1px solid #ddd3c1;background:#fff;
+  color:var(--navy);font-size:1.2rem;line-height:1;cursor:pointer;transition:.2s;
+}
+.cal-nav:hover{background:var(--navy);color:#fff;border-color:var(--navy)}
+.cal-weekdays{
+  display:grid;grid-template-columns:repeat(7,1fr);gap:4px;
+  font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:#9aa6b2;
+  text-align:center;margin-bottom:6px;
+}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal-day{
+  position:relative;height:42px;border-radius:10px;border:1px solid transparent;
+  background:transparent;color:var(--ink);font-family:'Inter',sans-serif;font-size:.92rem;
+  cursor:pointer;transition:background .15s,color .15s,transform .1s;
+}
+.cal-day:hover:not(.past):not(.booked){background:#f1e9d8;border-color:#e0d3ba}
+.cal-day.other{color:#c2bbb0}
+.cal-day.past{color:#cfc8bc;cursor:not-allowed;text-decoration:line-through}
+.cal-day.booked{
+  color:#a35845;background:repeating-linear-gradient(135deg,#f8e4df,#f8e4df 5px,#f3d7d0 5px,#f3d7d0 10px);
+  cursor:not-allowed;
+}
+.cal-day.today{border-color:var(--sea)}
+.cal-day.in-range{background:#f3e3bb;color:var(--navy);border-radius:6px}
+.cal-day.sel-start,.cal-day.sel-end{
+  background:linear-gradient(135deg,var(--gold),#e2c27c)!important;
+  color:var(--navy)!important;font-weight:600;border-radius:10px;border-color:transparent;
+}
+.cal-legend{
+  display:flex;gap:16px;justify-content:center;margin-top:10px;
+  font-size:.72rem;color:var(--muted);flex-wrap:wrap;
+}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:middle}
+.dot-free{background:#e3d9c6}
+.dot-sel{background:var(--gold)}
+.dot-booked{background:#c98b7c}
+.picked{
+  display:flex;justify-content:space-between;align-items:center;gap:10px;
+  font-size:.92rem;color:var(--navy);background:#f6f2e9;border-radius:12px;padding:12px 14px;
+}
+.link-btn{
+  background:none;border:0;color:var(--sea);font-family:'Inter',sans-serif;
+  font-size:.82rem;text-decoration:underline;cursor:pointer;
+}
+@media (max-width:560px){
+  .cal-day{height:38px;font-size:.85rem}
+  .cal-weekdays{font-size:.6rem}
+}
