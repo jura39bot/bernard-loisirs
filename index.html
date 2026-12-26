@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bernard Loisirs — Marseillan Plage</title>
+<meta name="description" content="Bernard Loisirs — réservation de séjours à Marseillan Plage, toute l'année. En juillet et août, 2 semaines consécutives maximum.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Portail : code d'accès -->
+<div class="gate" id="gate">
+  <div class="gate-card">
+    <div class="gate-mark">BL</div>
+    <h1 class="gate-title">Bernard Loisirs</h1>
+    <p class="gate-sub">Marseillan Plage</p>
+    <form id="gate-form" autocomplete="off">
+      <label class="gate-label" for="gate-code">Code d'accès</label>
+      <input class="gate-input" id="gate-code" type="password" inputmode="text" placeholder="••••••••••" autocomplete="off" required>
+      <button class="btn btn-primary btn-full" id="gate-submit" type="submit">Entrer</button>
+      <p class="gate-error" id="gate-error" hidden>Code incorrect. Réessayez.</p>
+    </form>
+    <p class="gate-note">Espace privé — merci de ne pas partager le code.</p>
+  </div>
+</div>
+
+<div id="site" hidden>
+
+<header class="nav">
+  <a class="brand" href="#top">
+    <span class="brand-mark">BL</span>
+    <span class="brand-name">Bernard&nbsp;Loisirs</span>
+  </a>
+  <a class="nav-cta" href="#reserver">Réserver</a>
+</header>
+
+<section class="hero" id="top">
+  <div class="hero-glow"></div>
+  <div class="hero-content">
+    <p class="eyebrow">Bernard Loisirs · Marseillan Plage · Toute l'année</p>
+    <h1>Un été sans fin<br>à Marseillan&nbsp;Plage</h1>
+    <p class="lede">
+      Une maison au plus près du sable, ouverte douze mois sur douze.
+      Réservez vos dates en quelques secondes — et retrouvez-les dans le calendrier.
+    </p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="#reserver">Vérifier les disponibilités</a>
+      <a class="btn btn-ghost" href="#regles">Voir les règles</a>
+    </div>
+  </div>
+  <div class="hero-waves" aria-hidden="true">
+    <svg viewBox="0 0 1440 220" preserveAspectRatio="none">
+      <path d="M0,120 C240,200 480,40 720,110 C960,180 1200,60 1440,130 L1440,220 L0,220 Z" fill="rgba(255,255,255,.07)"/>
+      <path d="M0,160 C260,220 520,90 780,150 C1040,210 1240,120 1440,170 L1440,220 L0,220 Z" fill="rgba(255,255,255,.12)"/>
+    </svg>
+  </div>
+</section>
+
+<main>
+
+<section class="section booking" id="reserver">
+  <div class="section-head">
+    <h2>Réserver votre séjour</h2>
+    <p class="section-sub">Choisissez vos dates — les disponibilités sont vérifiées instantanément.</p>
+  </div>
+
+  <div class="booking-grid">
+    <form class="card booking-card" id="booking-form" novalidate>
+      <div class="dates">
+        <label class="field">
+          <span>Arrivée</span>
+          <input type="date" id="start" name="start" required>
+        </label>
+        <label class="field">
+          <span>Départ</span>
+          <input type="date" id="end" name="end" required>
+        </label>
+      </div>
+
+      <div class="status" id="status" data-state="idle">
+        <span class="status-dot"></span>
+        <span id="status-text">Sélectionnez deux dates pour vérifier les disponibilités.</span>
+      </div>
+
+      <div class="counter" id="counter" hidden>
+        <div class="counter-item">
+          <span class="counter-value" id="nights-total">0</span>
+          <span class="counter-label">nuits au total</span>
+        </div>
+        <div class="counter-item">
+          <span class="counter-value" id="nights-restricted">0</span>
+          <span class="counter-label">nuits en juillet–août <em>(max 14)</em></span>
+        </div>
+      </div>
+
+      <div class="who">
+        <label class="field">
+          <span>Nom</span>
+          <input type="text" id="name" name="name" autocomplete="name" placeholder="Votre nom" required maxlength="120">
+        </label>
+        <label class="field">
+          <span>Email</span>
+          <input type="email" id="email" name="email" autocomplete="email" placeholder="vous@exemple.fr" required maxlength="200">
+        </label>
+      </div>
+      <div class="who">
+        <label class="field">
+          <span>Téléphone <em>facultatif</em></span>
+          <input type="tel" id="phone" name="phone" autocomplete="tel" placeholder="+33 6 …" maxlength="40">
+        </label>
+        <label class="field">
+          <span>Message <em>facultatif</em></span>
+          <input type="text" id="message" name="message" placeholder="Nombre de personnes, question…" maxlength="1000">
+        </label>
+      </div>
+
+      <button class="btn btn-primary btn-full" id="submit" type="submit" disabled>
+        Réserver ces dates
+      </button>
+      <p class="fineprint">En validant, un événement est ajouté au calendrier du propriétaire.</p>
+    </form>
+
+    <aside class="booking-side">
+      <div class="card rule-card" id="regles">
+        <h3>La règle des vacances</h3>
+        <p>
+          Réservation possible <strong>toute l'année</strong>.
+          En <strong>juillet et août</strong>, pas plus de
+          <strong>2 semaines consécutives</strong> d'affilée.
+        </p>
+        <ul class="rule-list">
+          <li>Maximum <strong>14 nuits</strong> entre le 1<sup>er</sup> juillet et le 31 août (par séjour).</li>
+          <li>Le compteur en direct vous dit où vous en êtes avant de valider.</li>
+          <li>Hors juillet–août : aucune limite de durée.</li>
+        </ul>
+      </div>
+
+      <div class="card booked-card">
+        <h3>Séjours déjà réservés</h3>
+        <ul id="booked-list" class="booked-list">
+          <li class="muted">Chargement…</li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<section class="section features">
+  <div class="feature">
+    <span class="feature-icon">☀️</span>
+    <h3>Toute l'année</h3>
+    <p>Les étés indiens, les week-ends de printemps, les Noël au soleil.</p>
+  </div>
+  <div class="feature">
+    <span class="feature-icon">🌊</span>
+    <h3>À deux pas de la plage</h3>
+    <p>Le sable, les criques et le port d'Olonne réunis au même endroit.</p>
+  </div>
+  <div class="feature">
+    <span class="feature-icon">🗓️</span>
+    <h3>Calendrier à jour</h3>
+    <p>Chaque réservation validée est ajoutée automatiquement au calendrier.</p>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <p>Bernard Loisirs — Marseillan Plage. Réservation en ligne.</p>
+  <p class="footer-small">© <span id="year"></span> Bernard Loisirs</p>
+</footer>
+
+</div><!-- /#site -->
+
+<script src="app.js"></script>
+</body>
+</html>
