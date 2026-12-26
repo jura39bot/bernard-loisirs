@@ -102,8 +102,15 @@
   const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
   const monthTitle = (d) => cap(d.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }));
 
+  function bookingOn(isoDate) {
+    return bookings.find((b) => b.start_date <= isoDate && isoDate < b.end_date);
+  }
   function isBooked(isoDate) {
-    return bookings.some((b) => b.start_date <= isoDate && isoDate < b.end_date);
+    return !!bookingOn(isoDate);
+  }
+  function shortName(name) {
+    const n = (name || '').trim().split(/\s+/)[0] || '';
+    return n.length > 5 ? n.slice(0, 5) + '…' : n;
   }
 
   function isPast(isoDate) {
@@ -133,7 +140,15 @@
       btn.textContent = d.getDate();
       if (d.getMonth() !== view.getMonth()) btn.classList.add('other');
       if (isPast(key)) btn.classList.add('past');
-      if (isBooked(key)) btn.classList.add('booked');
+      const bk = bookingOn(key);
+      if (bk) {
+        btn.classList.add('booked');
+        btn.title = 'Réservé — ' + bk.name;
+        const who = document.createElement('span');
+        who.className = 'who';
+        who.textContent = shortName(bk.name);
+        btn.appendChild(who);
+      }
       if (key === iso(today)) btn.classList.add('today');
       if (key === selStart) btn.classList.add('sel-start');
       if (key === selEnd) btn.classList.add('sel-end');
@@ -276,9 +291,11 @@
           const li = document.createElement('li');
           const left = document.createElement('span');
           left.textContent = `${fmt(b.start_date)} → ${fmt(b.end_date)}`;
+          const mid = document.createElement('strong');
+          mid.textContent = b.name;
           const right = document.createElement('span');
           right.textContent = `${b.nights} nuit${b.nights > 1 ? 's' : ''}`;
-          li.append(left, right);
+          li.append(left, mid, right);
           bookedList.appendChild(li);
         }
       }

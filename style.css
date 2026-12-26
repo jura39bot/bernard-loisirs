@@ -325,3 +325,12 @@ body.locked{overflow:hidden}
   .cal-day{height:38px;font-size:.85rem}
   .cal-weekdays{font-size:.6rem}
 }
+
+/* Nom du réservant dans les cases du calendrier */
+.cal-day .who{
+  display:block;font-size:.52rem;line-height:1;letter-spacing:-.01em;
+  margin-top:2px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  color:#8f4636;
+}
+.cal-day.booked{font-size:.82rem;padding-top:5px}
+.booked-list li strong{font-weight:600;color:var(--navy);text-align:center;flex:1}
