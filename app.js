@@ -21,6 +21,9 @@
     site.hidden = false;
     document.body.classList.remove('locked');
     loadBookings();
+    loadGallery();
+    loadStats();
+    startChat();
   }
 
   function code() {
@@ -318,7 +321,13 @@
       const res = await fetch(`${API}/api/book`, {
         method: 'POST',
         headers: headers({ 'Content-Type': 'application/json' }),
-        body: JSON.stringify({ name, start: selStart, end: selEnd }),
+        body: JSON.stringify({
+          name,
+          adults: Number($('adults').value),
+          children: Number($('children').value),
+          start: selStart,
+          end: selEnd,
+        }),
       });
       const data = await res.json();
       if (!res.ok || !data.ok) {
@@ -346,4 +355,195 @@
   });
 
   buildCalendar();
+
+  /*------------------------------ Galerie ------------------------------*/
+  const galleryGrid = $('gallery-grid');
+
+  async function loadGallery() {
+    try {
+      const res = await fetch(`${API}/api/photos`, { headers: headers() });
+      const data = await res.json();
+      const photos = data.photos || [];
+      galleryGrid.innerHTML = '';
+      if (!photos.length) {
+        galleryGrid.innerHTML = '<p class="muted">Aucune photo pour l’instant — ajoutez la première !</p>';
+        return;
+      }
+      for (const ph of photos) {
+        const fig = document.createElement('figure');
+        fig.className = 'gallery-item';
+        const a = document.createElement('a');
+        a.href = `${API}/uploads/${ph.filename}`;
+        a.target = '_blank';
+        a.rel = 'noopener';
+        const img = document.createElement('img');
+        img.src = `${API}/uploads/${ph.thumb}`;
+        img.loading = 'lazy';
+        img.alt = ph.caption || 'Photo Marseillan Plage';
+        a.appendChild(img);
+        fig.appendChild(a);
+        const cap = document.createElement('figcaption');
+        cap.textContent = [ph.caption, ph.author ? `— ${ph.author}` : ''].filter(Boolean).join(' ') || 'Marseillan Plage';
+        fig.appendChild(cap);
+        galleryGrid.appendChild(fig);
+      }
+    } catch (err) {
+      galleryGrid.innerHTML = '<p class="muted">Galerie indisponible.</p>';
+    }
+  }
+
+  $('upload-form').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const file = $('photo-file').files[0];
+    if (!file) return;
+    const status = $('upload-status');
+    const btn = $('upload-btn');
+    status.textContent = 'Envoi en cours…';
+    btn.disabled = true;
+    const fd = new FormData();
+    fd.append('photo', file);
+    fd.append('caption', $('photo-caption').value.trim());
+    fd.append('author', $('photo-author').value.trim());
+    try {
+      const res = await fetch(`${API}/api/photos`, {
+        method: 'POST',
+        headers: headers(),
+        body: fd,
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        status.textContent = data.error || 'Échec de l’envoi.';
+      } else {
+        status.textContent = 'Photo ajoutée ✓';
+        $('upload-form').reset();
+        loadGallery();
+      }
+    } catch (err) {
+      status.textContent = 'Erreur réseau.';
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  /*------------------------------ Chat ------------------------------*/
+  let chatLastId = 0;
+  let chatTimer = null;
+  const chatBox = $('chat-messages');
+
+  function addChatMessages(messages) {
+    for (const m of messages) {
+      if (m.id <= chatLastId) continue;
+      chatLastId = m.id;
+      const empty = chatBox.querySelector('.muted');
+      if (empty) empty.remove();
+      const row = document.createElement('div');
+      row.className = 'chat-row';
+      const who = document.createElement('span');
+      who.className = 'chat-who';
+      who.textContent = m.name;
+      const txt = document.createElement('span');
+      txt.className = 'chat-txt';
+      txt.textContent = m.text;
+      const when = document.createElement('time');
+      when.className = 'chat-when';
+      const d = new Date(m.created_at);
+      when.textContent = d.toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+      row.append(who, txt, when);
+      chatBox.appendChild(row);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+  }
+
+  async function pollChat() {
+    try {
+      const res = await fetch(`${API}/api/chat?after=${chatLastId}`, { headers: headers() });
+      const data = await res.json();
+      if (data.messages && data.messages.length) addChatMessages(data.messages);
+    } catch (err) { /* silencieux */ }
+  }
+
+  function startChat() {
+    pollChat();
+    if (chatTimer) clearInterval(chatTimer);
+    chatTimer = setInterval(pollChat, 5000);
+  }
+
+  $('chat-form').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const name = $('chat-name').value.trim();
+    const text = $('chat-text').value.trim();
+    if (!name || !text) return;
+    const status = $('chat-status');
+    status.textContent = '';
+    try {
+      const res = await fetch(`${API}/api/chat`, {
+        method: 'POST',
+        headers: headers({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify({ name, text }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        status.textContent = data.error || 'Message refusé.';
+        return;
+      }
+      $('chat-text').value = '';
+      // mémorise le nom pour la prochaine fois
+      localStorage.setItem('bl_chat_name', name);
+      addChatMessages([data]);
+    } catch (err) {
+      status.textContent = 'Erreur réseau.';
+    }
+  });
+
+  /*------------------------------ Fréquentation ------------------------------*/
+  async function loadStats() {
+    const totalsEl = $('stats-totals');
+    const body = $('stats-body');
+    try {
+      const res = await fetch(`${API}/api/stats`, { headers: headers() });
+      const data = await res.json();
+      const t = data.totals;
+      totalsEl.innerHTML = '';
+      const cards = [
+        [t.bookings, 'réservations'],
+        [t.nights, 'nuits réservées'],
+        [t.adults, 'adultes'],
+        [t.children, 'enfants'],
+      ];
+      for (const [val, label] of cards) {
+        const card = document.createElement('div');
+        card.className = 'stat-card';
+        const strong = document.createElement('strong');
+        strong.textContent = val;
+        const span = document.createElement('span');
+        span.textContent = label;
+        card.append(strong, span);
+        totalsEl.appendChild(card);
+      }
+      body.innerHTML = '';
+      if (!data.years.length) {
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.colSpan = 6;
+        td.className = 'muted';
+        td.textContent = 'Aucune réservation enregistrée.';
+        tr.appendChild(td);
+        body.appendChild(tr);
+        return;
+      }
+      for (const y of data.years) {
+        const tr = document.createElement('tr');
+        for (const v of [y.year, y.bookings, y.nights, y.adults, y.children, y.people_nights]) {
+          const td = document.createElement('td');
+          td.textContent = v;
+          tr.appendChild(td);
+        }
+        body.appendChild(tr);
+      }
+    } catch (err) {
+      totalsEl.innerHTML = '';
+      body.innerHTML = '<tr><td colspan="6" class="muted">Statistiques indisponibles.</td></tr>';
+    }
+  }
+
 })();

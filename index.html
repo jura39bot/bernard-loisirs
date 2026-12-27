@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 
@@ -120,6 +120,28 @@
         <input type="text" id="name" name="name" autocomplete="name" placeholder="Prénom et nom" required maxlength="120">
       </label>
 
+      <div class="who">
+        <label class="field">
+          <span>Adultes <em>max 6</em></span>
+          <select id="adults" name="adults">
+            <option value="1">1 adulte</option>
+            <option value="2" selected>2 adultes</option>
+            <option value="3">3 adultes</option>
+            <option value="4">4 adultes</option>
+            <option value="5">5 adultes</option>
+            <option value="6">6 adultes</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Enfants <em>max 2</em></span>
+          <select id="children" name="children">
+            <option value="0" selected>Aucun enfant</option>
+            <option value="1">1 enfant</option>
+            <option value="2">2 enfants</option>
+          </select>
+        </label>
+      </div>
+
       <button class="btn btn-primary btn-full" id="submit" type="submit" disabled>
         Réserver ces dates
       </button>
@@ -172,6 +194,77 @@
   </div>
 </section>
 
+
+<section class="section gallery" id="galerie">
+  <div class="section-head">
+    <h2>Galerie</h2>
+    <p class="section-sub">Les photos de la maison, de la plage et des vacances — ajoutez les vôtres.</p>
+  </div>
+  <div class="gallery-grid" id="gallery-grid">
+    <p class="muted">Chargement…</p>
+  </div>
+  <details class="card upload-card" id="upload-card">
+    <summary>Ajouter une photo</summary>
+    <form id="upload-form" class="upload-form">
+      <label class="field">
+        <span>Photo <em>(JPG, PNG, WEBP — 8 Mo max)</em></span>
+        <input type="file" id="photo-file" accept="image/jpeg,image/png,image/webp" required>
+      </label>
+      <label class="field">
+        <span>Légende <em>facultatif</em></span>
+        <input type="text" id="photo-caption" placeholder="Plage au matin…" maxlength="200">
+      </label>
+      <label class="field">
+        <span>Votre nom <em>facultatif</em></span>
+        <input type="text" id="photo-author" placeholder="Prénom" maxlength="60">
+      </label>
+      <button class="btn btn-primary" type="submit" id="upload-btn">Envoyer la photo</button>
+      <p class="fineprint" id="upload-status"></p>
+    </form>
+  </details>
+</section>
+
+<section class="section chat" id="chat">
+  <div class="section-head">
+    <h2>Le chat des vacances</h2>
+    <p class="section-sub">Laissez un mot, organisez un apéro, trouvez la clé.</p>
+  </div>
+  <div class="chat-wrap card">
+    <div class="chat-messages" id="chat-messages">
+      <p class="muted">Aucun message pour l’instant.</p>
+    </div>
+    <form class="chat-form" id="chat-form">
+      <input type="text" id="chat-name" placeholder="Votre nom" maxlength="60" required>
+      <input type="text" id="chat-text" placeholder="Votre message…" maxlength="500" required>
+      <button class="btn btn-primary" type="submit" id="chat-send">Envoyer</button>
+    </form>
+    <p class="fineprint" id="chat-status"></p>
+  </div>
+</section>
+
+<section class="section stats" id="frequentation">
+  <div class="section-head">
+    <h2>Fréquentation annuelle</h2>
+    <p class="section-sub">Résumé des séjours enregistrés, année par année.</p>
+  </div>
+  <div class="stats-totals" id="stats-totals"></div>
+  <div class="stats-table-wrap card">
+    <table class="stats-table" id="stats-table">
+      <thead>
+        <tr>
+          <th>Année</th>
+          <th>Réservations</th>
+          <th>Nuits</th>
+          <th>Adultes</th>
+          <th>Enfants</th>
+          <th>Nuitées-pers.</th>
+        </tr>
+      </thead>
+      <tbody id="stats-body"></tbody>
+    </table>
+  </div>
+</section>
+
 </main>
 
 <footer class="footer">
@@ -181,6 +274,6 @@
 
 </div><!-- /#site -->
 
-<script src="app.js?v=5"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>
