@@ -464,3 +464,20 @@ body.locked{overflow:hidden}
   font-size:.85rem;color:#7a5a17;background:#fdf6e7;border:1px solid #f0e0bd;
   border-radius:10px;padding:10px 13px;
 }
+
+/* ---------- Liste des réservations : montant + suppression ---------- */
+.booked-list li.booked-row{
+  display:flex;align-items:center;gap:10px;background:#f6f2ea;padding:10px 12px;
+}
+.booked-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.booked-top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.booked-top strong{font-weight:600;color:var(--navy)}
+.booked-top span{color:var(--muted);font-size:.82rem;white-space:nowrap}
+.booked-sub{color:var(--muted);font-size:.8rem}
+.booked-del{
+  flex:none;width:30px;height:30px;border-radius:50%;border:1px solid #e3cfc9;
+  background:#fff;color:#a35845;font-size:.85rem;line-height:1;cursor:pointer;
+  display:grid;place-items:center;transition:.2s;
+}
+.booked-del:hover{background:#c65a48;border-color:#c65a48;color:#fff}
+.stats-totals{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}

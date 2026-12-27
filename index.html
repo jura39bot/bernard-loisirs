@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
 
@@ -148,6 +148,11 @@
           </select>
         </label>
       </div>
+      <label class="field">
+        <span>Montant de la réservation <em>(€, facultatif)</em></span>
+        <input type="number" id="amount" name="amount" min="0" step="0.01" placeholder="0" inputmode="decimal">
+      </label>
+
       <p class="capacity-note" id="capacity-note" hidden>7–8 adultes : un couchage d’appoint (canapé-lits) est prévu dans le salon.</p>
 
       <button class="btn btn-primary btn-full" id="submit" type="submit" disabled>
@@ -322,6 +327,7 @@
           <th>Adultes</th>
           <th>Enfants</th>
           <th>Nuitées-pers.</th>
+          <th>Montant</th>
         </tr>
       </thead>
       <tbody id="stats-body"></tbody>
@@ -338,6 +344,6 @@
 
 </div><!-- /#site -->
 
-<script src="app.js?v=8"></script>
+<script src="app.js?v=9"></script>
 </body>
 </html>

@@ -302,13 +302,31 @@
       } else {
         for (const b of bookings) {
           const li = document.createElement('li');
-          const left = document.createElement('span');
-          left.textContent = `${fmt(b.start_date)} → ${fmt(b.end_date)}`;
-          const mid = document.createElement('strong');
-          mid.textContent = b.name;
-          const right = document.createElement('span');
-          right.textContent = `${b.nights} nuit${b.nights > 1 ? 's' : ''}`;
-          li.append(left, mid, right);
+          li.className = 'booked-row';
+          const main = document.createElement('div');
+          main.className = 'booked-main';
+          const top = document.createElement('div');
+          top.className = 'booked-top';
+          const who = document.createElement('strong');
+          who.textContent = b.name;
+          const dates = document.createElement('span');
+          dates.textContent = `${fmt(b.start_date)} → ${fmt(b.end_date)}`;
+          top.append(who, dates);
+          const sub = document.createElement('div');
+          sub.className = 'booked-sub';
+          const parts = [`${b.nights} nuit${b.nights > 1 ? 's' : ''}`,
+                         `${b.adults || 0} adulte${(b.adults || 0) > 1 ? 's' : ''}`,
+                         `${b.children || 0} enfant${(b.children || 0) > 1 ? 's' : ''}`];
+          if (b.amount > 0) parts.push(`${Number(b.amount).toFixed(2)} €`);
+          sub.textContent = parts.join(' · ');
+          main.append(top, sub);
+          const del = document.createElement('button');
+          del.type = 'button';
+          del.className = 'booked-del';
+          del.title = 'Supprimer cette réservation';
+          del.textContent = '✕';
+          del.addEventListener('click', () => deleteBooking(b));
+          li.append(main, del);
           bookedList.appendChild(li);
         }
       }
@@ -342,6 +360,7 @@
           name,
           adults: Number($('adults').value),
           children: Number($('children').value),
+          amount: Number($('amount').value || 0),
           start: selStart,
           end: selEnd,
         }),
@@ -372,6 +391,26 @@
   });
 
   buildCalendar();
+
+  async function deleteBooking(b) {
+    const label = `${b.name} — ${fmt(b.start_date)} → ${fmt(b.end_date)}`;
+    if (!window.confirm(`Supprimer la réservation ${label} ?\nL’événement du Google Agenda sera supprimé aussi.`)) return;
+    try {
+      const res = await fetch(`${API}/api/bookings/${b.id}`, {
+        method: 'DELETE',
+        headers: headers(),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        window.alert(data.error || 'Suppression impossible.');
+        return;
+      }
+      loadBookings();
+      loadStats();
+    } catch (err) {
+      window.alert('Erreur réseau.');
+    }
+  }
 
   /*------------------------------ Galerie ------------------------------*/
   const galleryGrid = $('gallery-grid');
@@ -526,6 +565,7 @@
         [t.nights, 'nuits réservées'],
         [t.adults, 'adultes'],
         [t.children, 'enfants'],
+        [`${Number(t.amount || 0).toFixed(0)} €`, 'montant total'],
       ];
       for (const [val, label] of cards) {
         const card = document.createElement('div');
@@ -541,7 +581,7 @@
       if (!data.years.length) {
         const tr = document.createElement('tr');
         const td = document.createElement('td');
-        td.colSpan = 6;
+        td.colSpan = 7;
         td.className = 'muted';
         td.textContent = 'Aucune réservation enregistrée.';
         tr.appendChild(td);
@@ -550,7 +590,8 @@
       }
       for (const y of data.years) {
         const tr = document.createElement('tr');
-        for (const v of [y.year, y.bookings, y.nights, y.adults, y.children, y.people_nights]) {
+        for (const v of [y.year, y.bookings, y.nights, y.adults, y.children, y.people_nights,
+                         Number(y.amount || 0).toFixed(2) + ' €']) {
           const td = document.createElement('td');
           td.textContent = v;
           tr.appendChild(td);
@@ -559,7 +600,7 @@
       }
     } catch (err) {
       totalsEl.innerHTML = '';
-      body.innerHTML = '<tr><td colspan="6" class="muted">Statistiques indisponibles.</td></tr>';
+      body.innerHTML = '<tr><td colspan="7" class="muted">Statistiques indisponibles.</td></tr>';
     }
   }
 
