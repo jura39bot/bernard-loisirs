@@ -441,3 +441,26 @@ body.locked{overflow:hidden}
   .chat-row{grid-template-columns:1fr auto}
   .chat-when{grid-column:1/-1}
 }
+
+/* ---------- À faire à proximité ---------- */
+.activities{padding-top:0}
+.activity-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px;
+}
+.activity-card{
+  display:flex;flex-direction:column;gap:8px;
+  background:linear-gradient(165deg,#fffdf9,#f4eee3);
+  border:1px solid rgba(11,34,57,.06);border-radius:18px;padding:22px 22px 20px;
+  transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease;
+}
+.activity-card:hover{transform:translateY(-3px);box-shadow:0 16px 34px rgba(11,34,57,.12);border-color:rgba(200,162,74,.55)}
+.activity-tag{
+  align-self:flex-start;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--sea);background:#eaf3f3;border-radius:999px;padding:5px 11px;font-weight:600;
+}
+.activity-card h3{font-size:1.45rem;color:var(--navy);line-height:1.1}
+.activity-card p{font-size:.9rem;color:var(--muted)}
+.capacity-note{
+  font-size:.85rem;color:#7a5a17;background:#fdf6e7;border:1px solid #f0e0bd;
+  border-radius:10px;padding:10px 13px;
+}

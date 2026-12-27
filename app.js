@@ -319,7 +319,11 @@
     }
   }
 
-  adultsSel.addEventListener('change', () => checkAvailability());
+  function updateCapacityNote() {
+    const note = $('capacity-note');
+    if (note) note.hidden = Number(adultsSel.value) < 7;
+  }
+  adultsSel.addEventListener('change', () => { updateCapacityNote(); checkAvailability(); });
   childrenSel.addEventListener('change', () => checkAvailability());
 
   form.addEventListener('submit', async (ev) => {

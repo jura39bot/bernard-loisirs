@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
 
@@ -122,7 +122,7 @@
 
       <div class="who">
         <label class="field">
-          <span>Adultes <em>max 6</em></span>
+          <span>Adultes <em>max 8</em></span>
           <select id="adults" name="adults">
             <option value="1">1 adulte</option>
             <option value="2" selected>2 adultes</option>
@@ -130,6 +130,8 @@
             <option value="4">4 adultes</option>
             <option value="5">5 adultes</option>
             <option value="6">6 adultes</option>
+            <option value="7">7 adultes</option>
+            <option value="8">8 adultes</option>
           </select>
         </label>
         <label class="field">
@@ -146,6 +148,7 @@
           </select>
         </label>
       </div>
+      <p class="capacity-note" id="capacity-note" hidden>7–8 adultes : un couchage d’appoint (canapé-lits) est prévu dans le salon.</p>
 
       <button class="btn btn-primary btn-full" id="submit" type="submit" disabled>
         Réserver ces dates
@@ -190,7 +193,7 @@
   <div class="feature">
     <span class="feature-icon">🌊</span>
     <h3>À deux pas de la plage</h3>
-    <p>Le sable, les criques et le port d'Olonne réunis au même endroit.</p>
+    <p>Le sable de Marseillan Plage, l'étang de Thau et tout le littoral héraultais.</p>
   </div>
   <div class="feature">
     <span class="feature-icon">🗓️</span>
@@ -199,6 +202,62 @@
   </div>
 </section>
 
+
+
+<section class="section activities" id="proximite">
+  <div class="section-head">
+    <h2>À faire à proximité</h2>
+    <p class="section-sub">Marseillan Plage, Hérault (34) — l’essentiel à moins de 30 minutes de la maison.</p>
+  </div>
+  <div class="activity-grid">
+    <a class="activity-card" href="https://www.google.com/maps/search/?api=1&query=Plage+de+Marseillan" target="_blank" rel="noopener">
+      <span class="activity-tag">Sur place</span>
+      <h3>Plage de Marseillan</h3>
+      <p>Sable fin, baignade surveillée en été, front de mer et glaces au coucher du soleil.</p>
+    </a>
+    <a class="activity-card" href="https://www.google.com/maps/search/?api=1&query=%C3%89tang+de+Thau+Marseillan" target="_blank" rel="noopener">
+      <span class="activity-tag">≈ 3 km</span>
+      <h3>Étang de Thau</h3>
+      <p>Huîtres et coquillages, cabanes de dégustation, balade au bord de l’eau depuis le port.</p>
+    </a>
+    <a class="activity-card" href="https://www.google.com/maps/search/?api=1&query=Maison+Noilly+Prat+Marseillan" target="_blank" rel="noopener">
+      <span class="activity-tag">≈ 4 km</span>
+      <h3>Vieux Marseillan &amp; Noilly Prat</h3>
+      <p>Ruelles du village, marché, visite des caves de vermouth Noilly Prat.</p>
+    </a>
+    <a class="activity-card" href="https://www.google.com/maps/search/?api=1&query=R%C3%A9serve+naturelle+du+Bagnas" target="_blank" rel="noopener">
+      <span class="activity-tag">≈ 4 km</span>
+      <h3>Réserve naturelle du Bagnas</h3>
+      <p>Marais, oiseaux migrateurs, sentiers et observatoires — idéal tôt le matin.</p>
+    </a>
+    <a class="activity-card" href="https://www.google.com/maps/search/?api=1&query=Cap+d%27Agde" target="_blank" rel="noopener">
+      <span class="activity-tag">≈ 12 km</span>
+      <h3>Agde &amp; Cap d’Agde</h3>
+      <p>Ville d’Agde, plages, la Grande Conque volcanique, Aqualand et parcs d’attractions.</p>
+    </a>
+    <a class="activity-card" href="https://www.google.com/maps/search/?api=1&query=S%C3%A8te+Mont+Saint-Clair" target="_blank" rel="noopener">
+      <span class="activity-tag">≈ 22 km</span>
+      <h3>Sète</h3>
+      <p>Mont Saint-Clair, canaux, marché des Halles, crique du Lazaret et poissons grillés.</p>
+    </a>
+    <a class="activity-card" href="https://www.google.com/maps/search/?api=1&query=P%C3%A9zenas" target="_blank" rel="noopener">
+      <span class="activity-tag">≈ 28 km</span>
+      <h3>Pézenas</h3>
+      <p>Cité de Molière, hôtels particuliers, antiquaires et grand marché le samedi.</p>
+    </a>
+    <a class="activity-card" href="https://www.google.com/maps/search/?api=1&query=B%C3%A9ziers+Cath%C3%A9drale+Saint-Nazaire" target="_blank" rel="noopener">
+      <span class="activity-tag">≈ 30 km</span>
+      <h3>Béziers</h3>
+      <p>Cathédrale Saint-Nazaire, écluses du Canal du Midi, vignobles et arènes.</p>
+    </a>
+    <a class="activity-card" href="https://www.google.com/maps/search/?api=1&query=Montpellier+Place+de+la+Com%C3%A9die" target="_blank" rel="noopener">
+      <span class="activity-tag">≈ 55 km</span>
+      <h3>Montpellier</h3>
+      <p>Place de la Comédie, Écusson médiéval, musées et grandes boutiques.</p>
+    </a>
+  </div>
+  <p class="fineprint" style="text-align:left;margin-top:14px">Distances indicatives depuis Marseillan Plage (34340).</p>
+</section>
 
 <section class="section gallery" id="galerie">
   <div class="section-head">
@@ -279,6 +338,6 @@
 
 </div><!-- /#site -->
 
-<script src="app.js?v=7"></script>
+<script src="app.js?v=8"></script>
 </body>
 </html>
