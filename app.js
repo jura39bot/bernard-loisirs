@@ -79,6 +79,8 @@
   const startInput = $('start');
   const endInput = $('end');
   const form = $('booking-form');
+  const adultsSel = $('adults');
+  const childrenSel = $('children');
   const statusBox = $('status');
   const statusText = $('status-text');
   const submitBtn = $('submit');
@@ -248,9 +250,17 @@
     return Object.assign({ 'X-Access-Code': code() }, extra || {});
   }
 
+  function peopleCount() {
+    return Number(adultsSel.value) + Number(childrenSel.value);
+  }
+
   async function checkAvailability(c) {
     state.ok = false;
     submitBtn.disabled = true;
+    if (peopleCount() > 8) {
+      setStatus(`Maximum 8 personnes au total — ${peopleCount()} sélectionnées.`, 'err');
+      return;
+    }
     if (!selStart || !selEnd) {
       setStatus('Sélectionnez deux dates pour vérifier les disponibilités.', 'idle');
       return;
@@ -308,6 +318,9 @@
       buildCalendar();
     }
   }
+
+  adultsSel.addEventListener('change', () => checkAvailability());
+  childrenSel.addEventListener('change', () => checkAvailability());
 
   form.addEventListener('submit', async (ev) => {
     ev.preventDefault();
